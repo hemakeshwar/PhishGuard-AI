@@ -1,0 +1,144 @@
+{
+  "analyzed_at": "2026-06-16T17:38:23.326863",
+  "confidence": 99.9,
+  "elapsed_ms": 0.12,
+  "explanation": {
+    "factors": [
+      {
+        "feature": "url_length",
+        "label": "URL Length",
+        "message": "URL length is within normal range.",
+        "severity": "low",
+        "value": 22
+      },
+      {
+        "feature": "domain_length",
+        "label": "Domain Length",
+        "message": "Domain length looks normal.",
+        "severity": "low",
+        "value": 14
+      },
+      {
+        "feature": "path_length",
+        "label": "Path Length",
+        "message": "Path length is normal.",
+        "severity": "low",
+        "value": 0
+      },
+      {
+        "feature": "dot_count",
+        "label": "Dot Count",
+        "message": "Dot count is normal.",
+        "severity": "low",
+        "value": 2
+      },
+      {
+        "feature": "hyphen_count",
+        "label": "Hyphen Count",
+        "message": "Hyphen usage looks fine.",
+        "severity": "low",
+        "value": 0
+      },
+      {
+        "feature": "subdomain_count",
+        "label": "Subdomain Depth",
+        "message": "No unusual subdomain nesting.",
+        "severity": "low",
+        "value": 0
+      },
+      {
+        "feature": "digit_count",
+        "label": "Digit Count",
+        "message": "Digit usage is normal.",
+        "severity": "low",
+        "value": 0
+      },
+      {
+        "feature": "suspicious_keyword_count",
+        "label": "Suspicious Keywords",
+        "message": "No suspicious keywords found.",
+        "severity": "low",
+        "value": 0
+      },
+      {
+        "feature": "entropy",
+        "label": "URL Entropy",
+        "message": "URL entropy is within normal range.",
+        "severity": "low",
+        "value": 3.7544
+      },
+      {
+        "feature": "slash_count",
+        "label": "Slash Count",
+        "message": "Path depth is normal.",
+        "severity": "low",
+        "value": 2
+      },
+      {
+        "feature": "query_length",
+        "label": "Query String Length",
+        "message": "Query string length is normal.",
+        "severity": "low",
+        "value": 0
+      },
+      {
+        "feature": "https",
+        "label": "HTTPS",
+        "message": "HTTPS is present.",
+        "severity": "low",
+        "value": 1
+      },
+      {
+        "feature": "contains_ip",
+        "label": "IP Address in URL",
+        "message": "No IP address in URL.",
+        "severity": "low",
+        "value": 0
+      },
+      {
+        "feature": "suspicious_tld",
+        "label": "Suspicious TLD",
+        "message": "Top-level domain appears normal.",
+        "severity": "low",
+        "value": 0
+      }
+    ],
+    "high_count": 0,
+    "low_count": 14,
+    "medium_count": 0,
+    "summary": "This URL appears safe. No significant risk indicators were detected."
+  },
+  "features": {
+    "ampersand_count": 0,
+    "at_count": 0,
+    "contains_ip": 0,
+    "digit_count": 0,
+    "domain_length": 14,
+    "dot_count": 2,
+    "entropy": 3.7544,
+    "equal_count": 0,
+    "has_at_symbol": 0,
+    "https": 1,
+    "hyphen_count": 0,
+    "path_length": 0,
+    "query_length": 0,
+    "question_mark_count": 0,
+    "slash_count": 2,
+    "subdomain_count": 0,
+    "suspicious_keyword_count": 0,
+    "suspicious_tld": 0,
+    "underscore_count": 0,
+    "url_length": 22
+  },
+  "prediction": "safe",
+  "probabilities": {
+    "defacement": 0,
+    "malware": 0,
+    "phishing": 0.1,
+    "safe": 99.9
+  },
+  "risk_level": "safe",
+  "risk_score": 1,
+  "success": true,
+  "url": "https://www.github.com"
+}

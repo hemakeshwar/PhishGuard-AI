@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PhishGuard AI — URL Threat Intelligence</title>
+  <meta name="description" content="AI-powered phishing URL detection using Random Forest trained on 700K+ URLs."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/styles.css"/>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+<!-- TOAST -->
+<div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="navbar__inner">
+    <div class="navbar__brand">
+      <div class="navbar__logo">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2L3 7v8c0 6.075 4.7 11.742 11 13 6.3-1.258 11-6.925 11-13V7L14 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M9 14l3.5 3.5L19 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="navbar__name">PhishGuard<span class="navbar__ai">AI</span></span>
+    </div>
+
+    <div class="navbar__tabs" id="navTabs">
+      <button class="ntab active" data-section="scanner">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        Scanner
+      </button>
+      <button class="ntab" data-section="history">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        History
+      </button>
+      <button class="ntab" data-section="analytics">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+      </button>
+      <button class="ntab" data-section="model">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Model
+      </button>
+    </div>
+
+    <div class="navbar__right">
+      <div class="api-badge" id="apiBadge">
+        <span class="api-badge__dot" id="apiDot"></span>
+        <span class="api-badge__text" id="apiText">Connecting</span>
+      </div>
+      <div class="theme-picker">
+        <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Switch theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+        <div class="theme-menu" id="themeMenu" hidden>
+          <div class="theme-menu__title">Choose Theme</div>
+          <button class="theme-opt" data-theme="dark"><span class="theme-opt__swatch theme-opt__swatch--dark"></span>🌑 &nbsp;Dark</button>
+          <button class="theme-opt" data-theme="light"><span class="theme-opt__swatch theme-opt__swatch--light"></span>☀️ &nbsp;Light</button>
+          <button class="theme-opt" data-theme="amoled"><span class="theme-opt__swatch theme-opt__swatch--amoled"></span>⬛ &nbsp;AMOLED</button>
+          <button class="theme-opt" data-theme="cyber"><span class="theme-opt__swatch theme-opt__swatch--cyber"></span>🔵 &nbsp;Cyber Blue</button>
+          <button class="theme-opt" data-theme="matrix"><span class="theme-opt__swatch theme-opt__swatch--matrix"></span>🟢 &nbsp;Matrix</button>
+          <button class="theme-opt" data-theme="purple"><span class="theme-opt__swatch theme-opt__swatch--purple"></span>🟣 &nbsp;Purple Hacker</button>
+          <button class="theme-opt" data-theme="red"><span class="theme-opt__swatch theme-opt__swatch--red"></span>🔴 &nbsp;Red Alert</button>
+        </div>
+      </div>
+      <button class="icon-btn hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu" hidden>
+    <button class="mobile-tab" data-section="scanner">Scanner</button>
+    <button class="mobile-tab" data-section="history">History</button>
+    <button class="mobile-tab" data-section="analytics">Analytics</button>
+    <button class="mobile-tab" data-section="model">Model Info</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main" id="main">
+
+  <!-- ═══════════ SCANNER ═══════════ -->
+  <section class="sec" id="sec-scanner">
+
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero__eyebrow">
+        <span class="hero__pulse" aria-hidden="true"></span>
+        ML-Powered Threat Intelligence · Real-Time Detection
+      </div>
+      <h1 class="hero__h1">Detect Malicious URLs<br/><span class="hero__accent">Before They Detect You</span></h1>
+      <p class="hero__sub">Random Forest model trained on <b>707,514 URLs</b> across 4 threat classes. 20 behavioral features analyzed in milliseconds.</p>
+      <div class="hero__pills">
+        <span class="hero__pill">🛡️ 89.31% Accuracy</span>
+        <span class="hero__pill">⚡ &lt;100ms Analysis</span>
+        <span class="hero__pill">🤖 20 AI Features</span>
+        <span class="hero__pill">🔍 4 Threat Classes</span>
+      </div>
+    </div>
+
+    <!-- Scanner Box -->
+    <div class="scan-box" id="scanBox">
+      <div class="scan-box__label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        URL Threat Scanner
+      </div>
+      <div class="scan-row">
+        <div class="scan-input-wrap">
+          <svg class="scan-input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input id="urlInput" class="scan-input" type="text"
+            placeholder="Paste any URL — https://example.com/path?q=1"
+            autocomplete="off" spellcheck="false" aria-label="URL to analyze"/>
+          <span class="scan-char" id="charCount">0</span>
+          <div class="scan-input-btns">
+            <button class="scan-micro-btn" id="pasteBtn" title="Paste" aria-label="Paste from clipboard">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <button class="scan-micro-btn" id="clearBtn" title="Clear" aria-label="Clear" style="display:none">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="scan-btn" id="scanBtn" aria-label="Analyze URL">
+          <span class="scan-btn__label">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Analyze
+          </span>
+          <span class="scan-btn__spinner" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="scan-footer">
+        <div class="example-btns">
+          <span class="example-btns__lbl">Try:</span>
+          <button class="eg-btn" data-url="https://www.github.com">github.com ✓</button>
+          <button class="eg-btn" data-url="http://secure-login-paypal.xyz/verify?id=99">paypal-phish ⚠</button>
+          <button class="eg-btn" data-url="http://192.168.1.1/admin/login">IP/admin ⚠</button>
+          <button class="eg-btn" data-url="http://google.com@evil-bank.tk/steal">@evil-bank ☠</button>
+        </div>
+        <div class="kbd-row">
+          <kbd>↵ Enter</kbd> to scan &nbsp;·&nbsp; <kbd>Esc</kbd> to clear &nbsp;·&nbsp; <kbd>?</kbd> shortcuts
+        </div>
+      </div>
+      <!-- Progress -->
+      <div class="scan-prog" id="scanProg" hidden>
+        <div class="scan-prog__bar"><div class="scan-prog__fill" id="scanFill"></div></div>
+        <div class="scan-prog__steps">
+          <span class="prog-step" id="ps0">Validating</span>
+          <span class="prog-step" id="ps1">Extracting</span>
+          <span class="prog-step" id="ps2">Predicting</span>
+          <span class="prog-step" id="ps3">Reporting</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="err-box" id="errBox" hidden role="alert">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+      <span id="errMsg"></span>
+    </div>
+
+    <!-- ── RESULTS ── -->
+    <div id="results" hidden aria-live="polite">
+
+      <!-- Verdict -->
+      <div class="verdict" id="verdict">
+        <div class="verdict__bg" id="verdictBg" aria-hidden="true"></div>
+        <div class="verdict__body">
+          <div class="verdict__left">
+            <div class="verdict__icon-wrap" id="verdictIconWrap">
+              <svg class="verdict__shield" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 2L3 7v8c0 6.075 4.7 11.742 11 13 6.3-1.258 11-6.925 11-13V7L14 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              <span class="verdict__icon-char" id="verdictChar" aria-hidden="true"></span>
+            </div>
+            <div class="verdict__info">
+              <div class="verdict__risk-level" id="verdictRisk"></div>
+              <div class="verdict__class" id="verdictClass"></div>
+              <div class="verdict__url-text" id="verdictUrl"></div>
+            </div>
+          </div>
+          <div class="verdict__center">
+            <!-- Circular gauge -->
+            <div class="circ-gauge">
+              <svg viewBox="0 0 140 140" aria-hidden="true">
+                <circle class="circ-gauge__track" cx="70" cy="70" r="58"/>
+                <circle class="circ-gauge__arc" id="gaugeArc" cx="70" cy="70" r="58"
+                  stroke-dasharray="364.4"
+                  stroke-dashoffset="364.4"
+                  transform="rotate(-90 70 70)"/>
+              </svg>
+              <div class="circ-gauge__inner">
+                <span class="circ-gauge__num" id="gaugeNum">0</span>
+                <span class="circ-gauge__denom">/100</span>
+                <span class="circ-gauge__lbl">Risk</span>
+              </div>
+            </div>
+          </div>
+          <div class="verdict__actions">
+            <button class="v-btn" id="favBtn" title="Add to favorites" aria-label="Add to favorites">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              Save
+            </button>
+            <button class="v-btn" id="copyBtn" title="Copy result" aria-label="Copy result">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+            <div class="download-group">
+              <button class="v-btn v-btn--primary" id="dlJsonBtn" aria-label="Download JSON">↓ JSON</button>
+              <button class="v-btn v-btn--primary" id="dlTxtBtn" aria-label="Download TXT">↓ TXT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="kpis">
+        <div class="kpi">
+          <div class="kpi__icon kpi__icon--a" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          </div>
+          <div><div class="kpi__val" id="kpiConf">—</div><div class="kpi__lab">Confidence</div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi__icon kpi__icon--b" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div><div class="kpi__val" id="kpiThreat">—</div><div class="kpi__lab">Threat Class</div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi__icon kpi__icon--c" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div><div class="kpi__val" id="kpiMs">—</div><div class="kpi__lab">Speed</div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi__icon kpi__icon--d" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          </div>
+          <div><div class="kpi__val" id="kpiFlags">—</div><div class="kpi__lab">Risk Flags</div></div>
+        </div>
+      </div>
+
+      <!-- AI Summary Card -->
+      <div class="ai-card" id="aiCard">
+        <div class="ai-card__head">
+          <div class="ai-card__badge-icon" aria-hidden="true">🤖</div>
+          <span class="ai-card__title">AI Analysis &amp; Recommendation</span>
+          <span class="ai-card__risk-tag" id="aiRiskTag"></span>
+        </div>
+        <p class="ai-card__summary" id="aiSummary"></p>
+        <div class="ai-card__recs" id="aiRecs"></div>
+      </div>
+
+      <!-- 2-col Analysis -->
+      <div class="analysis-grid">
+
+        <!-- Probabilities -->
+        <div class="panel">
+          <div class="panel__head">
+            <span class="panel__title">Class Probabilities</span>
+            <span class="panel__badge" id="probTopLabel"></span>
+          </div>
+          <div class="panel__body" id="probBars"></div>
+        </div>
+
+        <!-- Severity -->
+        <div class="panel">
+          <div class="panel__head">
+            <span class="panel__title">Severity Breakdown</span>
+          </div>
+          <div class="panel__body">
+            <div class="sev-row sev-row--high">
+              <span class="sev-row__dot" aria-hidden="true"></span>
+              <span class="sev-row__label">High Risk</span>
+              <span class="sev-row__val" id="sevH">0</span>
+            </div>
+            <div class="sev-row sev-row--med">
+              <span class="sev-row__dot" aria-hidden="true"></span>
+              <span class="sev-row__label">Medium Risk</span>
+              <span class="sev-row__val" id="sevM">0</span>
+            </div>
+            <div class="sev-row sev-row--low">
+              <span class="sev-row__dot" aria-hidden="true"></span>
+              <span class="sev-row__label">Low / Safe</span>
+              <span class="sev-row__val" id="sevL">0</span>
+            </div>
+            <div class="sev-row sev-row--total">
+              <span class="sev-row__label">Total Factors</span>
+              <span class="sev-row__val" id="sevT">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Threat Intelligence -->
+        <div class="panel panel--wide">
+          <div class="panel__head">
+            <span class="panel__title">Threat Intelligence Features</span>
+            <button class="toggle-raw-btn" id="toggleRaw" aria-expanded="false">Show Raw</button>
+          </div>
+          <div class="panel__body" id="threatGrid"></div>
+          <div class="panel__body" id="rawGrid" hidden></div>
+        </div>
+
+      </div>
+
+      <!-- Explanation Factors -->
+      <div class="panel panel--full">
+        <div class="panel__head">
+          <span class="panel__title">Explanation Factors</span>
+          <div class="filter-pills">
+            <button class="fpill active" data-f="all">All</button>
+            <button class="fpill" data-f="high"><span class="fpill__dot fpill__dot--h" aria-hidden="true"></span>High</button>
+            <button class="fpill" data-f="medium"><span class="fpill__dot fpill__dot--m" aria-hidden="true"></span>Medium</button>
+            <button class="fpill" data-f="low"><span class="fpill__dot fpill__dot--l" aria-hidden="true"></span>Low</button>
+          </div>
+        </div>
+        <div class="panel__body" id="factorGrid"></div>
+      </div>
+
+    </div><!-- /results -->
+
+  </section>
+
+  <!-- ═══════════ HISTORY ═══════════ -->
+  <section class="sec" id="sec-history" hidden>
+    <div class="sec-header">
+      <h2 class="sec-title">Scan History</h2>
+      <div class="sec-actions">
+        <input class="search-box" id="histSearch" type="text" placeholder="Search…" aria-label="Search history"/>
+        <button class="danger-btn" id="clearHistBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Clear All
+        </button>
+      </div>
+    </div>
+    <div id="histList"></div>
+    <div class="empty-state" id="histEmpty">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <p>No scan history yet.<br/>Analyze a URL to get started.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ ANALYTICS ═══════════ -->
+  <section class="sec" id="sec-analytics" hidden>
+    <div class="sec-header"><h2 class="sec-title">Analytics Dashboard</h2></div>
+    <div class="analytics-kpis">
+      <div class="akpi"><div class="akpi__val" id="aTotal">0</div><div class="akpi__lab">Total Scans</div></div>
+      <div class="akpi"><div class="akpi__val akpi__val--safe" id="aSafe">0</div><div class="akpi__lab">Safe</div></div>
+      <div class="akpi"><div class="akpi__val akpi__val--phish" id="aPhish">0</div><div class="akpi__lab">Phishing</div></div>
+      <div class="akpi"><div class="akpi__val akpi__val--mal" id="aMal">0</div><div class="akpi__lab">Malware</div></div>
+      <div class="akpi"><div class="akpi__val akpi__val--def" id="aDef">0</div><div class="akpi__lab">Defacement</div></div>
+      <div class="akpi"><div class="akpi__val" id="aAvg">—</div><div class="akpi__lab">Avg Risk</div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card"><div class="chart-card__title">Threat Distribution</div><canvas id="chartDist" aria-label="Threat distribution"></canvas></div>
+      <div class="chart-card"><div class="chart-card__title">Risk Score Trend</div><canvas id="chartTrend" aria-label="Risk trend"></canvas></div>
+      <div class="chart-card chart-card--wide"><div class="chart-card__title">Scan Activity</div><canvas id="chartActivity" aria-label="Activity"></canvas></div>
+    </div>
+    <div class="empty-state" id="analyticsEmpty">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <p>No analytics data yet.<br/>Scan some URLs first.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ MODEL ═══════════ -->
+  <section class="sec" id="sec-model" hidden>
+    <div class="sec-header">
+      <h2 class="sec-title">Model Information</h2>
+      <div class="api-badge" id="modelBadge">
+        <span class="api-badge__dot" id="modelDot"></span>
+        <span id="modelBadgeText">Checking…</span>
+      </div>
+    </div>
+    <div class="model-grid">
+      <div class="model-card">
+        <div class="model-card__head">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Algorithm Details
+        </div>
+        <div class="model-rows" id="modelRows">
+          <div class="mrow"><span class="mrow__k">Algorithm</span><span class="mrow__v">Random Forest Classifier</span></div>
+          <div class="mrow"><span class="mrow__k">Estimators</span><span class="mrow__v">300 Trees</span></div>
+          <div class="mrow"><span class="mrow__k">Max Depth</span><span class="mrow__v">25</span></div>
+          <div class="mrow"><span class="mrow__k">Accuracy</span><span class="mrow__v mrow__v--hi" id="mdAcc">—</span></div>
+          <div class="mrow"><span class="mrow__k">Dataset</span><span class="mrow__v" id="mdData">—</span></div>
+          <div class="mrow"><span class="mrow__k">Features</span><span class="mrow__v" id="mdFeat">20</span></div>
+          <div class="mrow"><span class="mrow__k">Classes</span><span class="mrow__v" id="mdClass">—</span></div>
+          <div class="mrow"><span class="mrow__k">Trained</span><span class="mrow__v" id="mdDate">—</span></div>
+        </div>
+      </div>
+      <div class="model-card">
+        <div class="model-card__head">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+          Threat Classes
+        </div>
+        <div class="threat-classes">
+          <div class="tc tc--safe"><span class="tc__dot" aria-hidden="true"></span><div><div class="tc__name">Safe</div><div class="tc__desc">Legitimate, non-threatening URL</div></div></div>
+          <div class="tc tc--phish"><span class="tc__dot" aria-hidden="true"></span><div><div class="tc__name">Phishing</div><div class="tc__desc">Credential harvesting or deceptive page</div></div></div>
+          <div class="tc tc--mal"><span class="tc__dot" aria-hidden="true"></span><div><div class="tc__name">Malware</div><div class="tc__desc">Delivers or distributes malicious code</div></div></div>
+          <div class="tc tc--def"><span class="tc__dot" aria-hidden="true"></span><div><div class="tc__name">Defacement</div><div class="tc__desc">Compromised or vandalized website</div></div></div>
+        </div>
+      </div>
+      <div class="model-card model-card--full">
+        <div class="model-card__head">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+          Feature Set (20 Behavioral Features)
+        </div>
+        <div class="feat-tags" id="featTags"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- FAVORITES PANEL -->
+<div class="fav-panel" id="favPanel" hidden aria-label="Saved favorites">
+  <div class="fav-panel__head">
+    <span>⭐ Favorites</span>
+    <button class="fav-panel__close" id="favClose" aria-label="Close favorites">✕</button>
+  </div>
+  <div id="favList">
+    <div class="empty-state" id="favEmpty"><p>No favorites saved yet.</p></div>
+  </div>
+</div>
+<button class="fav-fab" id="favFab" aria-label="Toggle favorites" title="Favorites">⭐</button>
+
+<!-- SHORTCUTS MODAL -->
+<div class="modal-overlay" id="shortcutsOverlay" hidden role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="modal">
+    <div class="modal__head">
+      Keyboard Shortcuts
+      <button class="icon-btn" id="closeShortcuts" aria-label="Close shortcuts">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal__body">
+      <div class="sc-row"><kbd>Enter</kbd><span>Analyze URL</span></div>
+      <div class="sc-row"><kbd>Esc</kbd><span>Clear / Close modal</span></div>
+      <div class="sc-row"><kbd>Ctrl</kbd>+<kbd>K</kbd><span>Focus URL input</span></div>
+      <div class="sc-row"><kbd>Ctrl</kbd>+<kbd>D</kbd><span>Download JSON report</span></div>
+      <div class="sc-row"><kbd>Ctrl</kbd>+<kbd>C</kbd><span>Copy result</span></div>
+      <div class="sc-row"><kbd>?</kbd><span>Show this dialog</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__brand">
+      <svg width="14" height="14" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M14 2L3 7v8c0 6.075 4.7 11.742 11 13 6.3-1.258 11-6.925 11-13V7L14 2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 14l3.5 3.5L19 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PhishGuard AI
+    </div>
+    <span class="footer__meta" id="footerMeta">RandomForest · 707K URLs · 89.31% Accuracy</span>
+    <div class="footer__links">
+      <button class="footer__link" id="openShortcuts">Shortcuts (?)</button>
+      <span>·</span>
+      <span>Flask + Scikit-Learn</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
